@@ -1,134 +1,86 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Bookstore API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend REST API untuk sistem toko buku, dibangun dengan NestJS, TypeScript, TypeORM, dan PostgreSQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Fitur saat ini
 
-## Description
+- Autentikasi register/login dengan Argon2id dan JWT.
+- Access token dan refresh token rotation; hash refresh token disimpan di database.
+- Pengelolaan role dan permission database (RBAC), termasuk assign/cabut role ke user dan permission ke role.
+- CASL untuk pembatasan akses buku berdasarkan `createdById`.
+- CRUD database untuk kategori.
+- Entity TypeORM untuk user, role, permission, buku, kategori, penerbit, penulis, pelanggan, pesanan, pembayaran, dan pengiriman.
+- `createdAt`, `updatedAt`, dan `deletedAt` pada entity turunan `BaseEntity`; penghapusan pada user, role, permission, kategori, dan buku menggunakan soft delete.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+> Status implementasi endpoint, field request, contoh payload, tabel database, dan aturan akses ada di [src/API_SPEC.md](src/API_SPEC.md). Beberapa resource masih memiliki controller tetapi service/DTO-nya berupa placeholder; API spec menandai statusnya.
 
-## Project setup
+## Teknologi
+
+- NestJS + TypeScript
+- PostgreSQL + TypeORM
+- JWT, Passport, Argon2id
+- CASL
+- `class-validator`, `class-transformer`, dan `ValidationPipe`
+- Docker Compose untuk PostgreSQL
+
+## Persiapan lokal
+
+1. Instal dependency:
+
+   ```bash
+   npm install
+   ```
+
+2. Siapkan environment. Copy `.env.example` ke `.env` jika file `.env` belum ada, lalu sesuaikan konfigurasi DB agar sama dengan `docker-compose.yml`. Minimal isi `JWT_SECRET` dengan secret acak yang kuat. Untuk membuat akun administrator awal, isi `BOOTSTRAP_ADMIN_EMAIL` dan `BOOTSTRAP_ADMIN_PASSWORD`.
+
+   Contoh membuat secret lokal:
+
+   ```bash
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
+
+   Jangan commit `.env` atau kredensial.
+
+3. Jalankan PostgreSQL:
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. Jalankan API:
+
+   ```bash
+   npm run start:dev
+   ```
+
+Secara default API berjalan di `http://localhost:3000`. Entity schema otomatis disinkronkan hanya jika `NODE_ENV=development`. Project belum memiliki migration; gunakan migration sebelum menjalankan skema di production dan jangan aktifkan `synchronize` di production.
+
+## Alur autentikasi singkat
+
+1. `POST /auth/register` membuat akun dan memberinya role `user` jika seed role sudah tersedia.
+2. `POST /auth/login` mengembalikan `access_token` dan `refresh_token`.
+3. Kirim access token untuk route terlindungi:
+
+   ```http
+   Authorization: Bearer <access_token>
+   ```
+
+4. Gunakan `POST /auth/refresh` untuk rotasi refresh token dan `POST /auth/logout` untuk mencabutnya.
+
+Role awal yang di-seed: `admin`, `editor`, dan `user`. Admin bootstrap hanya dibuat jika email/password bootstrap sudah dikonfigurasi. Detail permission awal dan endpoint terproteksi ada di API spec.
+
+## Endpoint dan status implementasi
+
+`GET /` dan route auth register/login/refresh/logout bersifat publik. Route lain membutuhkan JWT. CRUD kategori, users, roles, permissions, dan sebagian alur books sudah memakai database. Service authors, publishers, customers, orders, payments, dan shipments masih placeholder; jangan mengandalkan route tersebut untuk menyimpan data dulu.
+
+Lihat [src/API_SPEC.md](src/API_SPEC.md) untuk daftar endpoint, body, validasi, response, relasi, dan keterbatasan implementasi.
+
+## Build dan verifikasi
 
 ```bash
-$ npm install
+npm run build
+npm run lint
+npm run test
+npm run test:e2e
 ```
 
-## Compile and run the project
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
-
-## Authentication and access control
-
-This API uses PostgreSQL-backed users, roles, permissions, JWT authentication, and CASL checks for book ownership. Database entities use UUID IDs and automatic `createdAt`/`updatedAt` timestamps. The `user_roles`, `role_permissions`, and `refresh_tokens` tables also have timestamps.
-
-1. Copy `.env.example` to `.env` and set the database values to match `docker-compose.yml`.
-2. Set a strong `JWT_SECRET`. Set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` to create the first administrator on startup. Leave both bootstrap fields blank if you do not want an admin account created.
-3. Start PostgreSQL and run `npm run start:dev`. Schema synchronization is enabled only when `NODE_ENV=development`.
-
-The application seeds `admin`, `editor`, and `user` roles plus starting book permissions. Public registration assigns the `user` role. The bootstrap administrator receives permissions to manage books, users, roles, and permissions.
-
-| Method | Endpoint | Use |
-| --- | --- | --- |
-| POST | `/auth/register` | Register with `name`, `email`, and `password` |
-| POST | `/auth/login` | Login and receive access and refresh tokens |
-| GET | `/auth/me` | Read the authenticated profile |
-| POST | `/auth/refresh` | Rotate a refresh token |
-| POST | `/auth/logout` | Revoke a refresh token |
-
-Send protected requests with `Authorization: Bearer <access_token>`. Role and permission management routes require the matching `manage` permission. Book updates also check CASL ownership against the server-assigned `createdById`; clients cannot set that field. Refresh tokens are stored as SHA-256 hashes and revoked on rotation or logout. Access tokens remain valid until their short expiry.
