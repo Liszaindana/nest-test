@@ -42,7 +42,7 @@ export class CategoriesService {
 
   async remove(id: string): Promise<{ message: string }> {
     const category = await this.findById(id);
-    await this.categoriesRepository.remove(category);
+    await this.categoriesRepository.softRemove(category);
     return { message: `Category ${id} deleted successfully` };
   }
 }

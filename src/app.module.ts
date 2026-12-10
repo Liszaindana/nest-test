@@ -1,4 +1,5 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
@@ -14,6 +15,18 @@ import { CustomersModule } from './customers/customers.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { ShipmentsModule } from './shipments/shipments.module.js';
+import { RolesModule } from './roles/roles.module.js';
+import { PermissionsModule } from './permissions/permissions.module.js';
+import { CaslModule } from './casl/casl.module.js';
+import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
+import { PermissionsGuard } from './common/guards/permissions.guard.js';
+import { AccessControlSeedService } from './common/seed/access-control-seed.service.js';
+import { User } from './users/entities/user.entity.js';
+import { Role } from './roles/entities/role.entity.js';
+import { UserRole } from './roles/entities/user-role.entity.js';
+import { Permission } from './permissions/entities/permission.entity.js';
+import { RolePermission } from './permissions/entities/role-permission.entity.js';
+import { RefreshToken } from './auth/entities/refresh-token.entity.js';
 
 @Module({
   imports: [
@@ -32,6 +45,14 @@ import { ShipmentsModule } from './shipments/shipments.module.js';
         synchronize: config.get<string>('NODE_ENV') === 'development',
       }),
     }),
+    TypeOrmModule.forFeature([
+      User,
+      Role,
+      UserRole,
+      Permission,
+      RolePermission,
+      RefreshToken,
+    ]),
     BooksModule,
     CategoriesModule,
     PublishersModule,
@@ -42,9 +63,17 @@ import { ShipmentsModule } from './shipments/shipments.module.js';
     ShipmentsModule,
     AuthModule,
     UsersModule,
+    RolesModule,
+    PermissionsModule,
+    CaslModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    AccessControlSeedService,
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: PermissionsGuard },
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
