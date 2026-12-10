@@ -1,6 +1,5 @@
 import {
   Column,
-  DeleteDateColumn,
   Entity,
   JoinColumn,
   JoinTable,
@@ -15,6 +14,7 @@ import { Author } from '../../authors/entities/author.entity.js';
 import { OrderItem } from '../../orders/entities/order-item.entity.js';
 import { decimalTransformer } from '../../common/transformers/decimal.transformer.js';
 import { BaseEntity } from '../../common/entities/base.entity.js';
+import { User } from '../../users/entities/user.entity.js';
 
 @Entity({ name: 'books' })
 export class Book extends BaseEntity {
@@ -30,7 +30,13 @@ export class Book extends BaseEntity {
   @Column({ name: 'is_available', type: 'boolean', default: true })
   isAvailable: boolean;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 0, transformer: decimalTransformer })
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    default: 0,
+    transformer: decimalTransformer,
+  })
   price?: number;
 
   @Column({ type: 'int', default: 0 })
@@ -39,14 +45,18 @@ export class Book extends BaseEntity {
   @Column({ name: 'category_id', type: 'uuid' })
   categoryId?: string;
 
-  @ManyToOne(() => Category, (category) => category.books, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => Category, (category) => category.books, {
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: 'category_id' })
   category?: Relation<Category>;
 
   @Column({ name: 'publisher_id', type: 'uuid' })
   publisherId?: string;
 
-  @ManyToOne(() => Publisher, (publisher) => publisher.books, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => Publisher, (publisher) => publisher.books, {
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: 'publisher_id' })
   publisher?: Relation<Publisher>;
 
@@ -58,9 +68,13 @@ export class Book extends BaseEntity {
   })
   authors?: Relation<Author[]>;
 
+  @Column({ name: 'created_by_id', type: 'uuid', nullable: true })
+  createdById: string | null;
+
+  @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'created_by_id' })
+  createdBy?: Relation<User> | null;
+
   @OneToMany(() => OrderItem, (orderItem) => orderItem.book)
   orderItems?: Relation<OrderItem[]>;
-
-  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamp', nullable: true })
-  deletedAt: Date | null;
 }

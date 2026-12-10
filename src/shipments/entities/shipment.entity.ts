@@ -1,12 +1,10 @@
-import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, OneToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { Order } from '../../orders/entities/order.entity.js';
+import { BaseEntity } from '../../common/entities/base.entity.js';
 
 @Entity({ name: 'shipments' })
-export class Shipment {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class Shipment extends BaseEntity {
   @Column({ name: 'order_id', type: 'uuid', unique: true })
   orderId: string;
 
@@ -17,7 +15,12 @@ export class Shipment {
   @Column({ type: 'varchar', length: 100 })
   courier: string;
 
-  @Column({ name: 'tracking_number', type: 'varchar', length: 100, nullable: true })
+  @Column({
+    name: 'tracking_number',
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
   trackingNumber: string | null;
 
   @Column({ type: 'varchar', length: 30, default: 'pending' })

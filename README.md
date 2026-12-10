@@ -112,3 +112,23 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Authentication and access control
+
+This API uses PostgreSQL-backed users, roles, permissions, JWT authentication, and CASL checks for book ownership. Database entities use UUID IDs and automatic `createdAt`/`updatedAt` timestamps. The `user_roles`, `role_permissions`, and `refresh_tokens` tables also have timestamps.
+
+1. Copy `.env.example` to `.env` and set the database values to match `docker-compose.yml`.
+2. Set a strong `JWT_SECRET`. Set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` to create the first administrator on startup. Leave both bootstrap fields blank if you do not want an admin account created.
+3. Start PostgreSQL and run `npm run start:dev`. Schema synchronization is enabled only when `NODE_ENV=development`.
+
+The application seeds `admin`, `editor`, and `user` roles plus starting book permissions. Public registration assigns the `user` role. The bootstrap administrator receives permissions to manage books, users, roles, and permissions.
+
+| Method | Endpoint | Use |
+| --- | --- | --- |
+| POST | `/auth/register` | Register with `name`, `email`, and `password` |
+| POST | `/auth/login` | Login and receive access and refresh tokens |
+| GET | `/auth/me` | Read the authenticated profile |
+| POST | `/auth/refresh` | Rotate a refresh token |
+| POST | `/auth/logout` | Revoke a refresh token |
+
+Send protected requests with `Authorization: Bearer <access_token>`. Role and permission management routes require the matching `manage` permission. Book updates also check CASL ownership against the server-assigned `createdById`; clients cannot set that field. Refresh tokens are stored as SHA-256 hashes and revoked on rotation or logout. Access tokens remain valid until their short expiry.

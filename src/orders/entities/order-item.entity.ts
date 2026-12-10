@@ -1,15 +1,13 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { Order } from './order.entity.js';
 import { Book } from '../../books/entities/book.entity.js';
 import { decimalTransformer } from '../../common/transformers/decimal.transformer.js';
+import { BaseEntity } from '../../common/entities/base.entity.js';
 
 @Entity({ name: 'order_items' })
 @Unique('uq_order_items_order_book', ['orderId', 'bookId'])
-export class OrderItem {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class OrderItem extends BaseEntity {
   @Column({ name: 'order_id', type: 'uuid' })
   orderId: string;
 
@@ -27,9 +25,19 @@ export class OrderItem {
   @Column({ type: 'int' })
   quantity: number;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2, transformer: decimalTransformer })
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    transformer: decimalTransformer,
+  })
   price: number;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2, transformer: decimalTransformer })
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    transformer: decimalTransformer,
+  })
   subtotal: number;
 }

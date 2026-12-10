@@ -1,4 +1,4 @@
-import { Column, DeleteDateColumn, Entity, OneToMany } from 'typeorm';
+import { Column, Entity, OneToMany } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { CustomerAddress } from './customer-address.entity.js';
 import { Order } from '../../orders/entities/order.entity.js';
@@ -20,7 +20,4 @@ export class Customer extends BaseEntity {
 
   @OneToMany(() => Order, (order) => order.customer)
   orders?: Relation<Order[]>;
-
-  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamp', nullable: true })
-  deletedAt: Date | null;
 }
